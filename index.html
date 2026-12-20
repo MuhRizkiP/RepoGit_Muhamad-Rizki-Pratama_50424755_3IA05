@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catatan Keuangan — Aplikasi Manajemen Keuangan Praktikum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="min-vh-100 d-flex flex-column">
+    <!-- Header -->
+    <header class="bg-white border-bottom">
+      <div class="container-xl py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="brand-icon d-grid" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="h5 fw-bold mb-0 text-brand-dark">Catatan Keuangan</h1>
+            <p class="small text-secondary mb-0">Aplikasi Manajemen Keuangan Praktikum</p>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <time datetime="2026-12-20" class="small fw-medium text-brand-dark">20 Desember 2026</time>
+          <span class="badge rounded-pill status-pill fw-medium">Status: Ujian Praktikum</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="container-xl py-4 flex-grow-1">
+      <!-- KPI Summary Cards -->
+      <section class="row g-3 mb-4" aria-label="Ringkasan Keuangan">
+        <div class="col-12 col-md-4">
+          <article class="card h-100 kpi-card">
+            <div class="card-body p-3 p-lg-4">
+              <div class="d-flex align-items-center gap-2 small fw-semibold text-brand-dark mb-2">
+                <svg class="text-income" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                  <polyline points="16 7 22 7 22 13" />
+                </svg>
+                <span>Total Pemasukan</span>
+              </div>
+              <p class="kpi-value text-income fw-bold mb-1">Rp 4.250.000</p>
+              <p class="small fw-medium text-income mb-0">+ Rp 4.250.000 bulan ini</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <article class="card h-100 kpi-card">
+            <div class="card-body p-3 p-lg-4">
+              <div class="d-flex align-items-center gap-2 small fw-semibold text-brand-dark mb-2">
+                <svg class="text-expense" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="22 17 13.5 8.5 8.5 13.5 2 7" />
+                  <polyline points="16 17 22 17 22 11" />
+                </svg>
+                <span>Total Pengeluaran</span>
+              </div>
+              <p class="kpi-value text-expense fw-bold mb-1">Rp 1.850.000</p>
+              <p class="small fw-medium text-expense mb-0">- Rp 1.850.000 bulan ini</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <article class="card h-100 kpi-card">
+            <div class="card-body p-3 p-lg-4">
+              <div class="d-flex align-items-center gap-2 small fw-semibold text-brand-dark mb-2">
+                <svg class="text-brand-dark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="14" x="2" y="5" rx="2" />
+                  <line x1="2" x2="22" y1="10" y2="10" />
+                </svg>
+                <span>Saldo Akhir</span>
+              </div>
+              <p class="kpi-value text-brand-dark fw-bold mb-1">Rp 2.400.000</p>
+              <p class="mb-0"><span class="badge bg-light text-secondary border fw-medium">Sisa Saldo</span></p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Workspace Grid: Form + Recap -->
+      <div class="row g-4 align-items-start">
+        <!-- Left Column: Add Transaction Form -->
+        <div class="col-12 col-lg-4">
+          <section class="card" aria-labelledby="form-title">
+            <div class="card-body p-3 p-lg-4">
+              <h2 id="form-title" class="h6 fw-bold text-brand-dark mb-3">Tambah Transaksi Baru</h2>
+
+              <form action="#" method="post">
+                <fieldset class="mb-3">
+                  <legend class="form-label small fw-semibold text-brand-dark mb-2">Jenis Transaksi</legend>
+                  <div class="row g-2">
+                    <div class="col-6 type-option">
+                      <input type="radio" id="jenis-pemasukan" name="jenis" value="pemasukan" class="btn-check" checked>
+                      <label for="jenis-pemasukan" class="btn w-100 d-flex align-items-center justify-content-center gap-2 type-pill type-pill--income">
+                        <span class="type-dot" aria-hidden="true"></span>
+                        <span>Pemasukan</span>
+                      </label>
+                    </div>
+                    <div class="col-6 type-option">
+                      <input type="radio" id="jenis-pengeluaran" name="jenis" value="pengeluaran" class="btn-check">
+                      <label for="jenis-pengeluaran" class="btn w-100 d-flex align-items-center justify-content-center gap-2 type-pill type-pill--expense">
+                        <span class="type-dot" aria-hidden="true"></span>
+                        <span>Pengeluaran</span>
+                      </label>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div class="mb-3">
+                  <label for="nominal" class="form-label small fw-semibold text-brand-dark">Nominal (Rp)</label>
+                  <input
+                    type="text"
+                    id="nominal"
+                    name="nominal"
+                    class="form-control"
+                    inputmode="numeric"
+                    pattern="[0-9]+"
+                    placeholder="Contoh: 50000"
+                    enterkeyhint="next"
+                    required
+                  >
+                </div>
+
+                <div class="mb-3">
+                  <label for="kategori" class="form-label small fw-semibold text-brand-dark">Kategori</label>
+                  <select id="kategori" name="kategori" class="form-select" required>
+                    <option value="Gaji">Gaji</option>
+                    <option value="Uang Saku">Uang Saku</option>
+                    <option value="Makan">Makan</option>
+                    <option value="Transportasi">Transportasi</option>
+                    <option value="Tagihan">Tagihan</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label for="tanggal" class="form-label small fw-semibold text-brand-dark">Tanggal</label>
+                  <input
+                    type="date"
+                    id="tanggal"
+                    name="tanggal"
+                    class="form-control"
+                    value="2026-12-20"
+                    required
+                  >
+                </div>
+
+                <div class="mb-3">
+                  <label for="keterangan" class="form-label small fw-semibold text-brand-dark">Keterangan / Catatan</label>
+                  <input
+                    type="text"
+                    id="keterangan"
+                    name="keterangan"
+                    class="form-control"
+                    placeholder="Misal: Gaji bulanan, makan siang, dll"
+                    maxlength="100"
+                    enterkeyhint="done"
+                    required
+                  >
+                </div>
+
+                <button type="submit" class="btn btn-brand-dark w-100 fw-semibold">Simpan Transaksi</button>
+              </form>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Recap & Transaction History -->
+        <div class="col-12 col-lg-8">
+          <section class="card" aria-labelledby="rekap-title">
+            <div class="card-body p-3 p-lg-4 recap-card-body">
+              <!-- CSS-only filter radio inputs -->
+              <input type="radio" id="filter-semua" name="filter-jenis" class="visually-hidden" checked>
+              <input type="radio" id="filter-pemasukan" name="filter-jenis" class="visually-hidden">
+              <input type="radio" id="filter-pengeluaran" name="filter-jenis" class="visually-hidden">
+
+              <div class="recap-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h2 id="rekap-title" class="h6 fw-bold text-brand-dark mb-0">Rekap &amp; Riwayat Transaksi</h2>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <div class="filter-tabs" role="group" aria-label="Filter jenis transaksi">
+                    <label for="filter-semua" class="filter-tab filter-tab--semua">Semua</label>
+                    <label for="filter-pemasukan" class="filter-tab filter-tab--pemasukan">Pemasukan</label>
+                    <label for="filter-pengeluaran" class="filter-tab filter-tab--pengeluaran">Pengeluaran</label>
+                  </div>
+
+                  <div>
+                    <label for="filter-bulan" class="visually-hidden">Filter bulan</label>
+                    <select id="filter-bulan" name="bulan" class="form-select form-select-sm month-select">
+                      <option value="2026-12" selected>Desember 2026</option>
+                      <option value="2026-11">November 2026</option>
+                      <option value="semua">Semua Bulan</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Simple Ratio Comparison Bar (Bootstrap Progress) -->
+              <div class="ratio-box p-3 rounded-3 border mb-3" aria-label="Perbandingan pemasukan dan pengeluaran">
+                <div class="small fw-semibold text-brand-dark mb-2">Rasio Pengeluaran vs Pemasukan (43.5%)</div>
+                <div class="progress ratio-progress mb-2" role="img" aria-label="Pemasukan 69.7% dibanding Pengeluaran 30.3% dari total arus kas, dengan rasio keluar terhadap masuk 43.5%">
+                  <div class="progress-bar bg-income" style="width: 69.7%"></div>
+                  <div class="progress-bar bg-expense" style="width: 30.3%"></div>
+                </div>
+                <div class="ratio-legend d-flex flex-wrap align-items-center gap-2 small text-secondary">
+                  <span>Masuk: <strong class="text-brand-dark">Rp 4.250.000</strong> (100%)</span>
+                  <span class="ratio-sep" aria-hidden="true">|</span>
+                  <span>Keluar: <strong class="text-brand-dark">Rp 1.850.000</strong> (43.5%)</span>
+                </div>
+              </div>
+
+              <!-- Transaction History Table -->
+              <div class="table-wrapper border rounded-3 mb-3" tabindex="0" role="region" aria-labelledby="rekap-title">
+                <table class="table table-hover align-middle mb-0 transaction-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Tanggal</th>
+                      <th scope="col">Keterangan</th>
+                      <th scope="col">Kategori</th>
+                      <th scope="col">Jenis</th>
+                      <th scope="col" class="text-end">Nominal</th>
+                      <th scope="col" class="text-end">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="row-pemasukan">
+                      <td class="cell-date">05 Des 2026</td>
+                      <td class="fw-medium">Gaji Bulanan</td>
+                      <td>Gaji</td>
+                      <td><span class="badge rounded-pill badge-income">Pemasukan</span></td>
+                      <td class="text-end fw-semibold tabular-nums">Rp 3.500.000</td>
+                      <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-delete" aria-label="Hapus transaksi Gaji Bulanan">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 6h18" />
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                          </svg>
+                          <span>Hapus</span>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr class="row-pengeluaran">
+                      <td class="cell-date">07 Des 2026</td>
+                      <td class="fw-medium">Makan Siang</td>
+                      <td>Makan</td>
+                      <td><span class="badge rounded-pill badge-expense">Pengeluaran</span></td>
+                      <td class="text-end fw-semibold tabular-nums">Rp 45.000</td>
+                      <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-delete" aria-label="Hapus transaksi Makan Siang">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 6h18" />
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                          </svg>
+                          <span>Hapus</span>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr class="row-pemasukan">
+                      <td class="cell-date">10 Des 2026</td>
+                      <td class="fw-medium">Uang Saku Bulanan</td>
+                      <td>Uang Saku</td>
+                      <td><span class="badge rounded-pill badge-income">Pemasukan</span></td>
+                      <td class="text-end fw-semibold tabular-nums">Rp 750.000</td>
+                      <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-delete" aria-label="Hapus transaksi Uang Saku Bulanan">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 6h18" />
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                          </svg>
+                          <span>Hapus</span>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr class="row-pengeluaran">
+                      <td class="cell-date">12 Des 2026</td>
+                      <td class="fw-medium">Isi Bensin Motor</td>
+                      <td>Transportasi</td>
+                      <td><span class="badge rounded-pill badge-expense">Pengeluaran</span></td>
+                      <td class="text-end fw-semibold tabular-nums">Rp 50.000</td>
+                      <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-delete" aria-label="Hapus transaksi Isi Bensin Motor">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 6h18" />
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                          </svg>
+                          <span>Hapus</span>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr class="row-pengeluaran">
+                      <td class="cell-date">15 Des 2026</td>
+                      <td class="fw-medium">Bayar Kosan &amp; WiFi</td>
+                      <td>Tagihan</td>
+                      <td><span class="badge rounded-pill badge-expense">Pengeluaran</span></td>
+                      <td class="text-end fw-semibold tabular-nums">Rp 1.200.000</td>
+                      <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-delete" aria-label="Hapus transaksi Bayar Kosan dan WiFi">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 6h18" />
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                          </svg>
+                          <span>Hapus</span>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr class="row-pengeluaran">
+                      <td class="cell-date">18 Des 2026</td>
+                      <td class="fw-medium">Belanja Bulanan</td>
+                      <td>Lainnya</td>
+                      <td><span class="badge rounded-pill badge-expense">Pengeluaran</span></td>
+                      <td class="text-end fw-semibold tabular-nums">Rp 555.000</td>
+                      <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-delete" aria-label="Hapus transaksi Belanja Bulanan">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 6h18" />
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                          </svg>
+                          <span>Hapus</span>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Recap Summary Footer -->
+              <div class="recap-footer d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top small text-secondary tabular-nums">
+                <span>Total Terdata: <strong class="text-brand-dark">6 Transaksi</strong></span>
+                <span class="recap-footer__divider" aria-hidden="true"></span>
+                <span>Total Masuk: <strong class="text-income">Rp 4.250.000</strong></span>
+                <span class="recap-footer__divider" aria-hidden="true"></span>
+                <span>Total Keluar: <strong class="text-expense">Rp 1.850.000</strong></span>
+                <span class="recap-footer__divider" aria-hidden="true"></span>
+                <span>Saldo: <strong class="text-brand-dark">Rp 2.400.000</strong></span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

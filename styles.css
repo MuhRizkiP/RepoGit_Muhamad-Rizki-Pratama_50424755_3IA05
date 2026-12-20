@@ -1,0 +1,409 @@
+/* ==========================================================================
+   Catatan Keuangan — Bootstrap 5.3 Theme Overrides & Custom Enhancements
+   ========================================================================== */
+
+:root {
+  --bg-page: #f8fafc;
+  --border-color: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+
+  --income: #16a34a;
+  --income-bg: #dcfce7;
+  --income-tint: #f0fdf4;
+  --income-border: #86efac;
+
+  --expense: #dc2626;
+  --expense-bg: #fee2e2;
+  --expense-tint: #fef2f2;
+  --expense-border: #fca5a5;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, sans-serif;
+  font-size: 0.9375rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Color & Typography Helpers */
+.text-brand-dark {
+  color: var(--text-primary);
+}
+
+.text-income {
+  color: var(--income);
+}
+
+.text-expense {
+  color: var(--expense);
+}
+
+.bg-income {
+  background-color: var(--income);
+}
+
+.bg-expense {
+  background-color: var(--expense);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header */
+.brand-icon {
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.status-pill {
+  padding: 0.35rem 0.65rem;
+  color: var(--text-secondary);
+  background-color: #f1f5f9;
+  border: 1px solid var(--border-color);
+}
+
+/* Cards */
+.card {
+  border-color: var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.kpi-value {
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  font-size: max(1rem, 0.9375rem);
+  min-block-size: 44px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 0.2rem rgba(30, 41, 59, 0.15);
+}
+
+.form-control:user-invalid {
+  border-color: var(--expense);
+}
+
+/* Radio Toggle Pills */
+.type-pill {
+  min-block-size: 44px;
+  border: 1px solid var(--border-color);
+  background-color: #ffffff;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.type-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.type-dot {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.type-option .btn-check:checked + .type-pill--income {
+  border-color: var(--income-border);
+  background-color: var(--income-tint);
+  color: var(--income);
+  font-weight: 600;
+}
+
+.type-option .btn-check:checked + .type-pill--income .type-dot {
+  border-color: var(--income);
+  background-color: var(--income);
+}
+
+.type-option .btn-check:checked + .type-pill--expense {
+  border-color: var(--expense-border);
+  background-color: var(--expense-tint);
+  color: var(--expense);
+  font-weight: 600;
+}
+
+.type-option .btn-check:checked + .type-pill--expense .type-dot {
+  border-color: var(--expense);
+  background-color: var(--expense);
+}
+
+/* Primary Submit Button */
+.btn-brand-dark {
+  min-block-size: 46px;
+  background-color: var(--text-primary);
+  border-color: var(--text-primary);
+  color: #ffffff;
+}
+
+.btn-brand-dark:hover,
+.btn-brand-dark:focus-visible {
+  background-color: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+/* CSS-Only Filter Tabs */
+.filter-tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  gap: 0.125rem;
+}
+
+.filter-tab {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.filter-tab:hover {
+  color: var(--text-primary);
+}
+
+#filter-semua:checked ~ .recap-header .filter-tab--semua,
+#filter-pemasukan:checked ~ .recap-header .filter-tab--pemasukan,
+#filter-pengeluaran:checked ~ .recap-header .filter-tab--pengeluaran {
+  background-color: #ffffff;
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+#filter-semua:focus-visible ~ .recap-header .filter-tab--semua,
+#filter-pemasukan:focus-visible ~ .recap-header .filter-tab--pemasukan,
+#filter-pengeluaran:focus-visible ~ .recap-header .filter-tab--pengeluaran {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+/* Pure CSS Row Filtering */
+#filter-pemasukan:checked ~ .table-wrapper tbody tr:not(.row-pemasukan) {
+  display: none;
+}
+
+#filter-pengeluaran:checked ~ .table-wrapper tbody tr:not(.row-pengeluaran) {
+  display: none;
+}
+
+.month-select {
+  min-block-size: 36px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border-color: var(--border-color);
+}
+
+/* Ratio Comparison Box */
+.ratio-box {
+  background-color: var(--bg-page);
+  border-color: var(--border-color);
+}
+
+.ratio-progress {
+  block-size: 10px;
+  border-radius: 999px;
+  background-color: #e2e8f0;
+  gap: 2px;
+}
+
+/* Table */
+.table-wrapper {
+  overflow-x: auto;
+  container-type: inline-size;
+  border-color: var(--border-color);
+}
+
+.transaction-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background-color: var(--bg-page);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.75rem 0.875rem;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.transaction-table tbody td {
+  padding: 0.8125rem 0.875rem;
+  border-color: var(--border-color);
+  font-size: 0.875rem;
+}
+
+.transaction-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cell-date {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Badges & Delete Button */
+.badge-income {
+  color: var(--income);
+  background-color: var(--income-bg);
+  font-weight: 600;
+  padding: 0.35em 0.7em;
+}
+
+.badge-expense {
+  color: var(--expense);
+  background-color: var(--expense-bg);
+  font-weight: 600;
+  padding: 0.35em 0.7em;
+}
+
+.btn-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--expense);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+.btn-delete:hover {
+  color: var(--expense);
+  background-color: var(--expense-tint);
+  border-color: var(--expense-border);
+}
+
+/* Recap Footer */
+.recap-footer__divider {
+  display: inline-block;
+  inline-size: 1px;
+  block-size: 14px;
+  background-color: var(--border-color);
+}
+
+/* Responsive Container Query for Stacked Table Cards on Narrow Screens */
+@container (inline-size < 580px) {
+  .table-wrapper {
+    border: 0 !important;
+    overflow: visible;
+  }
+
+  .transaction-table,
+  .transaction-table tbody,
+  .transaction-table tr,
+  .transaction-table td {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .transaction-table thead {
+    display: none;
+  }
+
+  .transaction-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .transaction-table tbody tr {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 0.75rem;
+    background-color: #ffffff;
+  }
+
+  .transaction-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.375rem 0;
+    border-bottom: 1px dashed var(--border-color);
+    text-align: right !important;
+  }
+
+  .transaction-table tbody td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .transaction-table tbody td::before {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-align: left;
+  }
+
+  .transaction-table tbody td:nth-child(1)::before {
+    content: "Tanggal";
+  }
+
+  .transaction-table tbody td:nth-child(2)::before {
+    content: "Keterangan";
+  }
+
+  .transaction-table tbody td:nth-child(3)::before {
+    content: "Kategori";
+  }
+
+  .transaction-table tbody td:nth-child(4)::before {
+    content: "Jenis";
+  }
+
+  .transaction-table tbody td:nth-child(5)::before {
+    content: "Nominal";
+  }
+
+  .transaction-table tbody td:nth-child(6)::before {
+    content: "Aksi";
+  }
+}
+
+@media (max-width: 720px) {
+  .ratio-sep,
+  .recap-footer__divider {
+    display: none;
+  }
+
+  .ratio-legend,
+  .recap-footer {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.25rem;
+  }
+}
