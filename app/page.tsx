@@ -1,0 +1,124 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Header } from "./components/Header";
+import { KpiCards } from "./components/KpiCards";
+import { TransactionForm } from "./components/TransactionForm";
+import { TransactionRecap } from "./components/TransactionRecap";
+import {
+  FilterType,
+  INITIAL_TRANSACTIONS,
+  Transaction,
+} from "./types/finance";
+import { formatBulanLabel, getMonthKey } from "./utils/format";
+
+const CURRENT_DATE_ISO = "2026-12-20";
+const CURRENT_DATE_LABEL = "20 Desember 2026";
+const DEFAULT_MONTH = "2026-12";
+
+export default function HomePage() {
+  const [transactions, setTransactions] =
+    useState<Transaction[]>(INITIAL_TRANSACTIONS);
+  const [filterType, setFilterType] = useState<FilterType>("semua");
+  const [filterMonth, setFilterMonth] = useState<string>(DEFAULT_MONTH);
+
+  const availableMonths = useMemo(() => {
+    const months = new Set<string>([DEFAULT_MONTH]);
+    transactions.forEach((trx) => {
+      months.add(getMonthKey(trx.date));
+    });
+    return Array.from(months).sort((a, b) => b.localeCompare(a));
+  }, [transactions]);
+
+  const monthTransactions = useMemo(() => {
+    if (filterMonth === "semua") return transactions;
+    return transactions.filter((trx) => getMonthKey(trx.date) === filterMonth);
+  }, [transactions, filterMonth]);
+
+  const filteredTransactions = useMemo(() => {
+    return monthTransactions
+      .filter((trx) =>
+        filterType === "semua" ? true : trx.type === filterType
+      )
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }, [monthTransactions, filterType]);
+
+  const { monthIncome, monthExpense, monthBalance } = useMemo(() => {
+    let income = 0;
+    let expense = 0;
+    for (const trx of monthTransactions) {
+      if (trx.type === "pemasukan") {
+        income += trx.amount;
+      } else {
+        expense += trx.amount;
+      }
+    }
+    return {
+      monthIncome: income,
+      monthExpense: expense,
+      monthBalance: income - expense,
+    };
+  }, [monthTransactions]);
+
+  const handleAddTransaction = (newTrx: Omit<Transaction, "id">) => {
+    const created: Transaction = {
+      ...newTrx,
+      id: `trx-${Date.now()}`,
+    };
+    setTransactions((prev) => [...prev, created]);
+
+    const createdMonth = getMonthKey(created.date);
+    if (filterMonth !== "semua" && filterMonth !== createdMonth) {
+      setFilterMonth(createdMonth);
+    }
+  };
+
+  const handleDeleteTransaction = (id: string) => {
+    setTransactions((prev) => prev.filter((trx) => trx.id !== id));
+  };
+
+  const periodLabel =
+    filterMonth === "semua"
+      ? "semua periode"
+      : filterMonth === DEFAULT_MONTH
+      ? "bulan ini"
+      : formatBulanLabel(filterMonth);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <Header currentDateLabel={CURRENT_DATE_LABEL} />
+
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <KpiCards
+          totalIncome={monthIncome}
+          totalExpense={monthExpense}
+          balance={monthBalance}
+          periodLabel={periodLabel}
+        />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-4">
+            <TransactionForm
+              defaultDate={CURRENT_DATE_ISO}
+              onAddTransaction={handleAddTransaction}
+            />
+          </div>
+
+          <div className="lg:col-span-8">
+            <TransactionRecap
+              transactions={filteredTransactions}
+              filterType={filterType}
+              onFilterTypeChange={setFilterType}
+              filterMonth={filterMonth}
+              onFilterMonthChange={setFilterMonth}
+              availableMonths={availableMonths}
+              monthIncome={monthIncome}
+              monthExpense={monthExpense}
+              onDeleteTransaction={handleDeleteTransaction}
+            />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
