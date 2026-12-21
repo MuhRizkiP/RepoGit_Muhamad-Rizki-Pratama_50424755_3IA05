@@ -23,38 +23,64 @@ export function TransactionForm({
   const [date, setDate] = useState(defaultDate);
   const [description, setDescription] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const formRef = useRef<HTMLFormElement>(null);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSubmitted(true);
+
     const form = formRef.current;
     if (!form) return;
-
-    if (!form.checkValidity()) {
-      const firstInvalid = form.querySelector<HTMLElement>(":invalid");
-      firstInvalid?.focus();
-      form.reportValidity();
-      return;
-    }
 
     const numericAmount = Number(amountInput.replace(/\D/g, ""));
     if (!numericAmount || numericAmount <= 0) {
       return;
     }
 
-    onAddTransaction({
-      type,
-      amount: numericAmount,
-      category,
-      date,
-      description: description.trim(),
-    });
+    setIsSaving(true);
 
-    setAmountInput("");
-    setDescription("");
-    setStatusMessage("Transaksi berhasil disimpan.");
-    setTimeout(() => setStatusMessage(""), 3000);
+    try {
+      const res = await fetch("/api/transaksi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tanggal: date,
+          jenis: type,
+          kategori: category,
+          jumlah: numericAmount,
+          keterangan: description.trim(),
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert("Gagal menyimpan: " + data.error);
+        return;
+      }
+
+      onAddTransaction({
+        type,
+        amount: numericAmount,
+        category,
+        date,
+        description: description.trim(),
+      });
+
+      setAmountInput("");
+      setDescription("");
+      setSubmitted(false);
+      setStatusMessage("Transaksi berhasil disimpan ke database.");
+      setTimeout(() => setStatusMessage(""), 3000);
+    } catch (error) {
+      console.error(error);
+      alert("Tidak bisa terhubung ke server.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -150,26 +176,25 @@ export function TransactionForm({
             htmlFor="nominal"
             className="block text-xs font-semibold text-slate-700 mb-1.5"
           >
-            Nominal (Rp) <span aria-hidden="true" className="text-[#DC2626]">*</span>
+            Nominal (Rp){" "}
+            <span aria-hidden="true" className="text-[#DC2626]">*</span>
           </label>
           <input
             id="nominal"
             name="nominal"
             type="text"
             inputMode="numeric"
-            pattern="[1-9][0-9]*"
-            required
+            // required
             placeholder="Contoh: 50000"
             value={amountInput}
-            onChange={(e) => {
-              const digitsOnly = e.target.value.replace(/\D/g, "");
-              setAmountInput(digitsOnly);
-            }}
+            onChange={(e) => setAmountInput(e.target.value.replace(/\D/g, ""))}
             className="field-control w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#1E293B] placeholder:text-slate-400 tabular-nums"
           />
-          <p className="field-error mt-1 text-xs text-[#DC2626]">
-            Masukkan nominal angka lebih dari 0.
-          </p>
+          {submitted && (
+            <p className="field-error mt-1 text-xs text-[#DC2626]">
+              Masukkan nominal angka lebih dari 0.
+            </p>
+          )}
         </div>
 
         {/* Kategori */}
@@ -201,20 +226,22 @@ export function TransactionForm({
             htmlFor="tanggal"
             className="block text-xs font-semibold text-slate-700 mb-1.5"
           >
-            Tanggal <span aria-hidden="true" className="text-[#DC2626]">*</span>
+            Tanggal{" "}
+            <span aria-hidden="true" className="text-[#DC2626]">*</span>
           </label>
           <input
             id="tanggal"
             name="tanggal"
             type="date"
-            required
             value={date}
             onChange={(e) => setDate(e.target.value)}
             className="field-control w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#1E293B]"
           />
-          <p className="field-error mt-1 text-xs text-[#DC2626]">
-            Pilih tanggal transaksi.
-          </p>
+          {submitted && !date && (
+            <p className="field-error mt-1 text-xs text-[#DC2626]">
+              Pilih tanggal transaksi.
+            </p>
+          )}
         </div>
 
         {/* Keterangan / Catatan */}
@@ -230,26 +257,32 @@ export function TransactionForm({
             id="keterangan"
             name="keterangan"
             type="text"
-            required
             maxLength={100}
             placeholder="Misal: Gaji bulanan, makan siang, dll"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             className="field-control w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#1E293B] placeholder:text-slate-400"
           />
-          <p className="field-error mt-1 text-xs text-[#DC2626]">
-            Masukkan keterangan transaksi.
-          </p>
+          {submitted && !description.trim() && (
+            <p className="field-error mt-1 text-xs text-[#DC2626]">
+              Masukkan keterangan transaksi.
+            </p>
+          )}
         </div>
 
         <button
           type="submit"
-          className="w-full min-h-[44px] rounded-lg bg-[#1E293B] hover:bg-slate-800 active:bg-slate-900 text-white text-sm font-semibold px-4 py-2.5 transition-colors cursor-pointer"
+          disabled={isSaving}
+          className="w-full min-h-[44px] rounded-lg bg-[#1E293B] hover:bg-slate-800 active:bg-slate-900 text-white text-sm font-semibold px-4 py-2.5 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          Simpan Transaksi
+          {isSaving ? "Menyimpan..." : "Simpan Transaksi"}
         </button>
 
-        <div role="status" aria-live="polite" className="min-h-[18px] text-xs font-medium text-[#16A34A]">
+        <div
+          role="status"
+          aria-live="polite"
+          className="min-h-[18px] text-xs font-medium text-[#16A34A]"
+        >
           {statusMessage}
         </div>
       </form>
