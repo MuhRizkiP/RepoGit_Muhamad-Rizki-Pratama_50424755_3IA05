@@ -1,14 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Header } from "./components/Header";
 import { KpiCards } from "./components/KpiCards";
 import { TransactionForm } from "./components/TransactionForm";
 import { TransactionRecap } from "./components/TransactionRecap";
 import {
   FilterType,
-  INITIAL_TRANSACTIONS,
   Transaction,
+  TransactionResponse,
 } from "./types/finance";
 import { formatBulanLabel, getMonthKey } from "./utils/format";
 
@@ -18,9 +18,39 @@ const DEFAULT_MONTH = "2026-12";
 
 export default function HomePage() {
   const [transactions, setTransactions] =
-    useState<Transaction[]>(INITIAL_TRANSACTIONS);
+    useState<Transaction[]>([]);
   const [filterType, setFilterType] = useState<FilterType>("semua");
   const [filterMonth, setFilterMonth] = useState<string>(DEFAULT_MONTH);
+
+  useEffect(() => {
+    const fetchTransactions = async () => {
+      try {
+        const response = await fetch("/api/transaksi");
+
+        if (!response.ok) {
+          throw new Error("Gagal mengambil transaksi");
+        }
+
+        const data: TransactionResponse[] = await response.json();
+
+        const formattedData: Transaction[] = data.map((item)=> ({
+          id: String(item.id),
+          type: item.jenis,
+          amount: Number(item.jumlah),
+          category: item.kategori,
+          date: item.tanggal,
+          description: item.keterangan ?? "",
+        }));
+        setTransactions(formattedData);
+
+        console.log(data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchTransactions();
+  }, []);
 
   const availableMonths = useMemo(() => {
     const months = new Set<string>([DEFAULT_MONTH]);

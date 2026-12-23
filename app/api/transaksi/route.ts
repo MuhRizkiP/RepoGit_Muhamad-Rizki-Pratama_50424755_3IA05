@@ -29,3 +29,27 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export async function GET() {
+  try{
+    const result = await pool.query(
+      `SELECT
+          id,
+          TO_CHAR(tanggal, 'YYYY-MM-DD') AS tanggal,
+          jenis,
+          kategori,
+          jumlah,
+          keterangan
+      FROM transaksi
+      ORDER BY tanggal DESC, id DESC`
+    );
+    return NextResponse.json(result.rows);
+  }catch (error){
+    console.error(error);
+
+    return NextResponse.json(
+      {error: "Gagal mengambil data transaksi"},
+      {status: 500}
+    );
+  }
+}

@@ -19,6 +19,15 @@ export interface Transaction {
   description: string;
 }
 
+export interface TransactionResponse {
+  id: number;
+  tanggal: string;
+  jenis: TransactionType;
+  kategori: TransactionCategory;
+  jumlah: string;
+  keterangan: string | null;
+}
+
 export const CATEGORIES: TransactionCategory[] = [
   "Gaji",
   "Uang Saku",
