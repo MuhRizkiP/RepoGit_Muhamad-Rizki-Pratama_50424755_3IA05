@@ -90,23 +90,44 @@ export default function HomePage() {
     };
   }, [monthTransactions]);
 
-  const handleAddTransaction = (newTrx: Omit<Transaction, "id">) => {
-    const created: Transaction = {
-      ...newTrx,
-      id: `trx-${Date.now()}`,
-    };
-    setTransactions((prev) => [...prev, created]);
+  const handleAddTransaction = (newTrx: Transaction) => {
+    setTransactions((prev) => [...prev, newTrx]);
 
-    const createdMonth = getMonthKey(created.date);
+    const createdMonth = getMonthKey(newTrx.date);
+
     if (filterMonth !== "semua" && filterMonth !== createdMonth) {
       setFilterMonth(createdMonth);
     }
   };
+  
+  const handleDeleteTransaction = async (id: string) => {
+    const confirmation = window.confirm(
+      "Apakah anda yakin ingin menghapus transaksi ini? "
+    );
+    if (!confirmation) return;
 
-  const handleDeleteTransaction = (id: string) => {
-    setTransactions((prev) => prev.filter((trx) => trx.id !== id));
+    try{
+      const response = await fetch(
+        `/api/transaksi?id=${encodeURIComponent(id)}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+    if (!response.ok){
+      throw new Error ("Gagal menghapus transaksi");
+    }
+    setTransactions((prev)=>
+      prev.filter((trx)=>trx.id !== id)
+    );
+
+  } catch (error){
+    console.error(error);
+    alert("Transaksi gagal!")
+  }
   };
 
+  
   const periodLabel =
     filterMonth === "semua"
       ? "semua periode"

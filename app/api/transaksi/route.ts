@@ -53,3 +53,38 @@ export async function GET() {
     );
   }
 }
+
+export async function DELETE(request: Request){
+  try{
+    const {searchParams} = new URL(request.url);
+    const id = searchParams.get("id");
+
+    if (!id || !/^[1-9]\d*$/.test(id)){
+      return NextResponse.json(
+        {error: "ID transaksi tidak valid"},
+        {status: 400}
+      );
+    }
+    const result = await pool.query(
+      "DELETE FROM transaksi WHERE id =$1 RETURNING *",
+      [id]
+    );
+
+    if(result.rowCount ===0){
+      return NextResponse.json(
+        {error: "Transaksi tidak ditemukan"},
+        {status: 404}
+      );
+    }
+    return NextResponse.json({
+      message: "Transaksi berhasil dihapus",
+    });
+  }catch (error){
+    console.error(error);
+
+    return NextResponse.json(
+      {error: "Gagal menghapus transaksi"},
+      {status: 500}
+    );
+  }
+} 

@@ -10,7 +10,7 @@ import {
 
 interface TransactionFormProps {
   defaultDate: string;
-  onAddTransaction: (transaction: Omit<Transaction, "id">) => void;
+  onAddTransaction: (transaction: Transaction) => void;
 }
 
 export function TransactionForm({
@@ -63,6 +63,7 @@ export function TransactionForm({
       }
 
       onAddTransaction({
+        id: String(data.id),
         type,
         amount: numericAmount,
         category,
