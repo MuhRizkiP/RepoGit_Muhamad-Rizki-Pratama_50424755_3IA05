@@ -21,6 +21,7 @@ export default function HomePage() {
     useState<Transaction[]>([]);
   const [filterType, setFilterType] = useState<FilterType>("semua");
   const [filterMonth, setFilterMonth] = useState<string>(DEFAULT_MONTH);
+  const [editingTransaction, setEditingTransaction] = useState< Transaction | null>(null);
 
   useEffect(() => {
     const fetchTransactions = async () => {
@@ -99,6 +100,33 @@ export default function HomePage() {
       setFilterMonth(createdMonth);
     }
   };
+
+  const handleEditTransaction = (trx: Transaction) => {
+    setEditingTransaction(trx);
+  };
+
+  const handleUpdateTransaction = (
+    updatedTransaction: Transaction
+  ) => {
+    setTransactions((prev)=>
+      prev.map((trx)=>
+        trx.id === updatedTransaction.id
+          ? updatedTransaction 
+          : trx
+      )
+    );
+
+    if (filterMonth !== "semua"){
+      setFilterMonth(getMonthKey(updatedTransaction.date));
+    }
+
+    setFilterType("semua");
+    setEditingTransaction(null);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingTransaction(null)
+  }
   
   const handleDeleteTransaction = async (id: string) => {
     const confirmation = window.confirm(
@@ -121,13 +149,16 @@ export default function HomePage() {
       prev.filter((trx)=>trx.id !== id)
     );
 
+    setEditingTransaction((prev) =>
+      prev?.id === id ? null : prev
+    );
+
   } catch (error){
     console.error(error);
     alert("Transaksi gagal!")
   }
   };
 
-  
   const periodLabel =
     filterMonth === "semua"
       ? "semua periode"
@@ -150,8 +181,12 @@ export default function HomePage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-4">
             <TransactionForm
+              key={editingTransaction?.id ?? "new"}
               defaultDate={CURRENT_DATE_ISO}
               onAddTransaction={handleAddTransaction}
+              editingTransaction={editingTransaction}
+              onUpdateTransaction={handleUpdateTransaction}
+              onCancelEdit={handleCancelEdit}
             />
           </div>
 
@@ -165,6 +200,7 @@ export default function HomePage() {
               availableMonths={availableMonths}
               monthIncome={monthIncome}
               monthExpense={monthExpense}
+              onEditTransaction={handleEditTransaction}
               onDeleteTransaction={handleDeleteTransaction}
             />
           </div>

@@ -16,6 +16,7 @@ interface TransactionRecapProps {
   availableMonths: string[];
   monthIncome: number;
   monthExpense: number;
+  onEditTransaction: (trx: Transaction) => void;
   onDeleteTransaction: (id: string) => void;
 }
 
@@ -28,6 +29,7 @@ export function TransactionRecap({
   availableMonths,
   monthIncome,
   monthExpense,
+  onEditTransaction,
   onDeleteTransaction,
 }: TransactionRecapProps) {
   const totalInTable = transactions.reduce(
@@ -241,6 +243,13 @@ export function TransactionRecap({
                       {formatRupiah(trx.amount)}
                     </td>
                     <td data-label="Aksi" className="py-3 px-3 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => onEditTransaction(trx)}
+                        className="mr-3 text-sm font-medium text-blue-600 hover:text-blue-800 cursor-pointer"
+                      > Edit
+                      </button>
+                      
                       <button
                         type="button"
                         onClick={() => onDeleteTransaction(trx.id)}

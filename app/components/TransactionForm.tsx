@@ -11,17 +11,38 @@ import {
 interface TransactionFormProps {
   defaultDate: string;
   onAddTransaction: (transaction: Transaction) => void;
+  editingTransaction: Transaction | null;
+  onUpdateTransaction: (transaction: Transaction) => void;
+  onCancelEdit: () => void;
 }
 
 export function TransactionForm({
   defaultDate,
   onAddTransaction,
+  editingTransaction,
+  onUpdateTransaction,
+  onCancelEdit,
 }: TransactionFormProps) {
-  const [type, setType] = useState<TransactionType>("pemasukan");
-  const [amountInput, setAmountInput] = useState("");
-  const [category, setCategory] = useState<TransactionCategory>("Gaji");
-  const [date, setDate] = useState(defaultDate);
-  const [description, setDescription] = useState("");
+  const [type, setType] = useState<TransactionType>(
+    editingTransaction?.type ?? "pemasukan"
+);
+
+const [amountInput, setAmountInput] = useState(
+  editingTransaction?.amount.toString() ?? ""
+);
+
+const [category, setCategory] =
+  useState<TransactionCategory>(
+    editingTransaction?.category ?? "Gaji"
+  );
+
+const [date, setDate] = useState(
+  editingTransaction?.date ?? defaultDate
+);
+
+const [description, setDescription] = useState(
+  editingTransaction?.description ?? ""
+);
   const [statusMessage, setStatusMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -44,9 +65,10 @@ export function TransactionForm({
 
     try {
       const res = await fetch("/api/transaksi", {
-        method: "POST",
+        method: editingTransaction ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          id: editingTransaction?.id,
           tanggal: date,
           jenis: type,
           kategori: category,
@@ -62,14 +84,20 @@ export function TransactionForm({
         return;
       }
 
-      onAddTransaction({
+      const savedTransaction: Transaction = {
         id: String(data.id),
         type,
         amount: numericAmount,
         category,
         date,
         description: description.trim(),
-      });
+      };
+
+      if (editingTransaction) {
+        onUpdateTransaction(savedTransaction);
+      } else {
+        onAddTransaction(savedTransaction);
+      }
 
       setAmountInput("");
       setDescription("");
@@ -93,7 +121,9 @@ export function TransactionForm({
         id="form-transaksi-heading"
         className="text-base font-bold text-[#1E293B] mb-4"
       >
-        Tambah Transaksi Baru
+        {editingTransaction
+          ? "Edit Transaksi"
+          : "Tambah Transaksi Baru"}
       </h2>
 
       <form
@@ -276,8 +306,23 @@ export function TransactionForm({
           disabled={isSaving}
           className="w-full min-h-[44px] rounded-lg bg-[#1E293B] hover:bg-slate-800 active:bg-slate-900 text-white text-sm font-semibold px-4 py-2.5 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          {isSaving ? "Menyimpan..." : "Simpan Transaksi"}
+          {isSaving
+            ? "Menyimpan..."
+            : editingTransaction
+            ? "Simpan Perubahan"
+            : "Simpan Transaksi"}
         </button>
+
+          {editingTransaction && (
+            <button
+              type="button"
+              onClick={onCancelEdit}
+              disabled={isSaving}
+              className="w-full rounded-lg border border-slate-300 py-3 text-sm font-medium text-slate-600 hover:bg-slate-100"
+            >
+              Batal Edit
+            </button>
+          )}
 
         <div
           role="status"

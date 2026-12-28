@@ -88,3 +88,65 @@ export async function DELETE(request: Request){
     );
   }
 } 
+
+export async function PUT(request: Request) {
+  try{
+    const body = await request.json();
+
+    const{
+      id,
+      tanggal,
+      jenis,
+      kategori,
+      jumlah,
+      keterangan,
+    } = body;
+
+    if (
+      !/^[1-9]\d*$/.test(String(id)) ||
+      !tanggal ||
+      !["pemasukan", "pengeluaran"].includes(jenis) ||
+      !kategori ||
+      !Number.isSafeInteger(jumlah) ||
+      jumlah <= 0
+    ) {
+      return NextResponse.json(
+        { error: "Data transaksi tidak valid" },
+        { status: 400 }
+      );
+    }
+      const result =await pool.query(
+        `UPDATE transaksi 
+        SET tanggal =$1,
+            jenis = $2,
+            kategori =$3,
+            jumlah = $4,
+            keterangan = $5
+        WHERE id = $6
+        RETURNING *`,
+        [
+          tanggal,
+          jenis,
+          kategori,
+          jumlah,
+          keterangan,
+          id,
+        ]
+      );
+      if (result.rowCount===0){
+        return NextResponse.json(
+          {error: "Transaksi tidak ditemukan"},
+          {status: 404}
+        );
+      }
+      return NextResponse.json(result.rows[0]);
+
+    }catch (error){
+      console.error(error);
+
+      return NextResponse.json(
+        {error: "Gagal memperbarui Transaksi"},
+        {status: 500}
+      );
+  }
+}
