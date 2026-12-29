@@ -7,6 +7,10 @@ import {
   TransactionCategory,
   TransactionType,
 } from "../types/finance";
+import {
+  checkResponse,
+  getErrorMessage,
+} from "../utils/error";
 
 interface TransactionFormProps {
   defaultDate: string;
@@ -41,6 +45,7 @@ export function TransactionForm({
     editingTransaction?.description ?? "",
   );
   const [statusMessage, setStatusMessage] = useState("");
+  const [formError, setFormError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const numericAmount = Number(amountInput);
@@ -65,6 +70,8 @@ export function TransactionForm({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitted(true);
+    setFormError("");
+    setStatusMessage("");
 
     const form = formRef.current;
     if (!form) return;
@@ -89,12 +96,9 @@ export function TransactionForm({
         }),
       });
 
-      const data = await res.json();
+      await checkResponse(res);
 
-      if (!res.ok) {
-        alert("Gagal menyimpan: " + data.error);
-        return;
-      }
+      const data = await res.json();
 
       const savedTransaction: Transaction = {
         id: String(data.id),
@@ -118,7 +122,8 @@ export function TransactionForm({
       setTimeout(() => setStatusMessage(""), 3000);
     } catch (error) {
       console.error(error);
-      alert("Tidak bisa terhubung ke server.");
+      setFormError(getErrorMessage(error));
+
     } finally {
       setIsSaving(false);
     }
@@ -324,6 +329,21 @@ export function TransactionForm({
         <p className="mt-1 text-right text-xs text-slate-400">
           {description.length}/100
         </p>
+        
+        {formError && (
+          <div
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            <p className="font-semibold">
+              Gagal menyimpan transaksi
+            </p>
+
+            <p className="mt-1">
+              {formError}
+            </p>
+          </div>
+        )}
 
         <button
           type="submit"

@@ -18,6 +18,10 @@ import {
 } from "./utils/format";
 import { LoadingSpinner } from "./components/LoadingSpinner";
 import { DashboardSkeleton } from "./components/DashboardSkeleton";
+import {
+  checkResponse,
+  getErrorMessage,
+} from "./utils/error";
 
 export default function HomePage() {
   const [today, setToday] = useState<Date | null>(null);
@@ -48,6 +52,7 @@ function FinanceDashboard({today}: {today: Date}){
     useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [deleteError, setDeleteError] = useState("");
 
 
   const [filterType, setFilterType] = useState<FilterType>("semua");
@@ -59,9 +64,7 @@ function FinanceDashboard({today}: {today: Date}){
       try {
         const response = await fetch("/api/transaksi");
 
-        if (!response.ok) {
-          throw new Error("Gagal mengambil transaksi");
-        }
+        await checkResponse(response);
 
         const data: TransactionResponse[] = await response.json();
 
@@ -78,10 +81,8 @@ function FinanceDashboard({today}: {today: Date}){
 
       } catch (error) {
         console.error(error);
+        setErrorMessage(getErrorMessage(error));
 
-        setErrorMessage(
-          "Gagal mengambil data transaksi."
-        );
       }finally{
         setIsLoading(false);
       }
@@ -170,6 +171,7 @@ function FinanceDashboard({today}: {today: Date}){
       "Apakah anda yakin ingin menghapus transaksi ini? "
     );
     if (!confirmation) return;
+    setDeleteError("");
 
     try{
       const response = await fetch(
@@ -179,9 +181,8 @@ function FinanceDashboard({today}: {today: Date}){
         }
       );
 
-    if (!response.ok){
-      throw new Error ("Gagal menghapus transaksi");
-    }
+    await checkResponse(response);
+
     setTransactions((prev)=>
       prev.filter((trx)=>trx.id !== id)
     );
@@ -192,7 +193,7 @@ function FinanceDashboard({today}: {today: Date}){
 
   } catch (error){
     console.error(error);
-    alert("Transaksi gagal!")
+    setDeleteError(getErrorMessage(error));
   }
   };
 
@@ -269,6 +270,31 @@ function FinanceDashboard({today}: {today: Date}){
           </div>
 
           <div className="lg:col-span-8">
+            {deleteError && (
+              <div
+                role="alert"
+                className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3"
+              >
+                <div>
+                  <p className="text-sm font-semibold text-red-700">
+                    Gagal menghapus transaksi
+                  </p>
+
+                  <p className="mt-1 text-sm text-red-600">
+                    {deleteError}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setDeleteError("")}
+                  aria-label="Tutup pesan kesalahan"
+                  className="cursor-pointer text-xl text-red-600"
+                >
+                  ×
+                </button>
+              </div>
+            )}
             <TransactionRecap
               transactions={filteredTransactions}
               filterType={filterType}
