@@ -44,7 +44,6 @@ export function TransactionForm({
   const [description, setDescription] = useState(
     editingTransaction?.description ?? "",
   );
-  const [statusMessage, setStatusMessage] = useState("");
   const [formError, setFormError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -71,7 +70,6 @@ export function TransactionForm({
     e.preventDefault();
     setSubmitted(true);
     setFormError("");
-    setStatusMessage("");
 
     const form = formRef.current;
     if (!form) return;
@@ -118,8 +116,7 @@ export function TransactionForm({
       setAmountInput("");
       setDescription("");
       setSubmitted(false);
-      setStatusMessage("Transaksi berhasil disimpan ke database.");
-      setTimeout(() => setStatusMessage(""), 3000);
+
     } catch (error) {
       console.error(error);
       setFormError(getErrorMessage(error));
@@ -373,7 +370,6 @@ export function TransactionForm({
           aria-live="polite"
           className="min-h-[18px] text-xs font-medium text-[#16A34A]"
         >
-          {statusMessage}
         </div>
       </form>
     </section>

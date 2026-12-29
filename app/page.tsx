@@ -22,6 +22,12 @@ import {
   checkResponse,
   getErrorMessage,
 } from "./utils/error";
+import { Toast } from "./components/Toast";
+
+interface ToastState {
+  message: string;
+  type: "success" | "error" | "info";
+}
 
 export default function HomePage() {
   const [today, setToday] = useState<Date | null>(null);
@@ -53,7 +59,8 @@ function FinanceDashboard({today}: {today: Date}){
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [deleteError, setDeleteError] = useState("");
-
+  const [toast, setToast] =
+    useState<ToastState | null>(null);
 
   const [filterType, setFilterType] = useState<FilterType>("semua");
   const [filterMonth, setFilterMonth] = useState<string>(DEFAULT_MONTH);
@@ -90,6 +97,18 @@ function FinanceDashboard({today}: {today: Date}){
 
     fetchTransactions();
   }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+
+    const timer = window.setTimeout(() => {
+      setToast(null);
+    }, 3000);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [toast]);
 
   const availableMonths = useMemo(() => {
     const months = new Set<string>([DEFAULT_MONTH]);
@@ -129,6 +148,16 @@ function FinanceDashboard({today}: {today: Date}){
     };
   }, [monthTransactions]);
 
+  const showToast = (
+    message: string,
+    type: ToastState["type"] = "success"
+  ) => {
+    setToast({
+      message,
+      type,
+    });
+  };
+
   const handleAddTransaction = (newTrx: Transaction) => {
     setTransactions((prev) => [...prev, newTrx]);
 
@@ -137,6 +166,7 @@ function FinanceDashboard({today}: {today: Date}){
     if (filterMonth !== "semua" && filterMonth !== createdMonth) {
       setFilterMonth(createdMonth);
     }
+    showToast("Transaksi berhasil ditambahkan.");
   };
 
   const handleEditTransaction = (trx: Transaction) => {
@@ -160,6 +190,7 @@ function FinanceDashboard({today}: {today: Date}){
 
     setFilterType("semua");
     setEditingTransaction(null);
+    showToast("Transaksi berhasil diperbarui.");
   };
 
   const handleCancelEdit = () => {
@@ -190,6 +221,7 @@ function FinanceDashboard({today}: {today: Date}){
     setEditingTransaction((prev) =>
       prev?.id === id ? null : prev
     );
+    showToast("Transaksi berhasil dihapus.");
 
   } catch (error){
     console.error(error);
@@ -206,7 +238,7 @@ function FinanceDashboard({today}: {today: Date}){
 
     if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC]">
+      <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
         <Header currentDateLabel={CURRENT_DATE_LABEL} />
 
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -247,6 +279,15 @@ function FinanceDashboard({today}: {today: Date}){
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+
+    {toast && (
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        onClose={() => setToast(null)}
+      />
+    )}
+  
       <Header currentDateLabel={CURRENT_DATE_LABEL} />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
