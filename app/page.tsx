@@ -16,7 +16,8 @@ import {
   getLocalDate,
   getDateLabel,
 } from "./utils/format";
-
+import { LoadingSpinner } from "./components/LoadingSpinner";
+import { DashboardSkeleton } from "./components/DashboardSkeleton";
 
 export default function HomePage() {
   const [today, setToday] = useState<Date | null>(null);
@@ -30,7 +31,11 @@ export default function HomePage() {
   }, []);
 
   if (!today){
-    return <p>Memuat halaman......</p>;
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <LoadingSpinner message="Memuat halaman...."/>
+      </div>
+    );
   }
   return <FinanceDashboard today={today} />;
 }
@@ -41,6 +46,8 @@ function FinanceDashboard({today}: {today: Date}){
   const DEFAULT_MONTH = getMonthKey(CURRENT_DATE_ISO);
   const [transactions, setTransactions]=
     useState<Transaction[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
 
 
   const [filterType, setFilterType] = useState<FilterType>("semua");
@@ -66,11 +73,17 @@ function FinanceDashboard({today}: {today: Date}){
           date: item.tanggal,
           description: item.keterangan ?? "",
         }));
+
         setTransactions(formattedData);
 
-        console.log(data);
       } catch (error) {
         console.error(error);
+
+        setErrorMessage(
+          "Gagal mengambil data transaksi."
+        );
+      }finally{
+        setIsLoading(false);
       }
     };
 
@@ -189,6 +202,47 @@ function FinanceDashboard({today}: {today: Date}){
       : filterMonth === DEFAULT_MONTH
       ? "bulan ini"
       : formatBulanLabel(filterMonth);
+
+    if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC]">
+        <Header currentDateLabel={CURRENT_DATE_LABEL} />
+
+        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <LoadingSpinner message="Memuat transaksi..." />
+
+          <DashboardSkeleton />
+        </main>
+      </div>
+    );
+  }
+
+    if (errorMessage) {
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+          <div
+            role="alert"
+            className="w-full max-w-md rounded-xl border border-red-200 bg-white p-8 text-center"
+          >
+            <h2 className="text-lg font-bold text-red-600">
+              Terjadi Kesalahan
+            </h2>
+
+            <p className="mt-2 text-sm text-slate-500">
+              {errorMessage}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-5 rounded-lg bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+            >
+              Coba Lagi
+            </button>
+          </div>
+        </div>
+      );
+    }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
