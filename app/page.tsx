@@ -10,15 +10,39 @@ import {
   Transaction,
   TransactionResponse,
 } from "./types/finance";
-import { formatBulanLabel, getMonthKey } from "./utils/format";
+import {
+  formatBulanLabel,
+  getMonthKey,
+  getLocalDate,
+  getDateLabel,
+} from "./utils/format";
 
-const CURRENT_DATE_ISO = "2026-12-20";
-const CURRENT_DATE_LABEL = "20 Desember 2026";
-const DEFAULT_MONTH = "2026-12";
 
 export default function HomePage() {
-  const [transactions, setTransactions] =
+  const [today, setToday] = useState<Date | null>(null);
+
+  useEffect(()=> {
+    const timer = window.setTimeout(()=>{
+      setToday(new Date());
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (!today){
+    return <p>Memuat halaman......</p>;
+  }
+  return <FinanceDashboard today={today} />;
+}
+
+function FinanceDashboard({today}: {today: Date}){
+  const CURRENT_DATE_ISO = getLocalDate(today);
+  const CURRENT_DATE_LABEL= getDateLabel(today);
+  const DEFAULT_MONTH = getMonthKey(CURRENT_DATE_ISO);
+  const [transactions, setTransactions]=
     useState<Transaction[]>([]);
+
+
   const [filterType, setFilterType] = useState<FilterType>("semua");
   const [filterMonth, setFilterMonth] = useState<string>(DEFAULT_MONTH);
   const [editingTransaction, setEditingTransaction] = useState< Transaction | null>(null);
@@ -59,7 +83,7 @@ export default function HomePage() {
       months.add(getMonthKey(trx.date));
     });
     return Array.from(months).sort((a, b) => b.localeCompare(a));
-  }, [transactions]);
+  }, [transactions, DEFAULT_MONTH]);
 
   const monthTransactions = useMemo(() => {
     if (filterMonth === "semua") return transactions;
