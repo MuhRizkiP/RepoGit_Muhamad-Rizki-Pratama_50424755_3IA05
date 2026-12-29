@@ -1,23 +1,33 @@
 import pool from "@/lib/db";
 import { NextResponse } from "next/server";
+import { validateTransaction } from "@/app/utils/validation";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { tanggal, jenis, kategori, jumlah, keterangan } = body;
+    const body = await request.json().catch(() => null);
+    const validationError = validateTransaction(body);
 
-    if (!tanggal || !jenis || !jumlah) {
+    if (validationError) {
       return NextResponse.json(
-        { error: "Data wajib belum lengkap" },
+        { error: validationError },
         { status: 400 }
       );
     }
+
+    const {
+      tanggal,
+      jenis,
+      kategori,
+      jumlah,
+      keterangan,
+    } = body;
+    
 
     const result = await pool.query(
       `INSERT INTO transaksi (tanggal, jenis, kategori, jumlah, keterangan)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
-      [tanggal, jenis, kategori, jumlah, keterangan]
+      [tanggal, jenis, kategori, jumlah, keterangan.trim()]
     );
 
     return NextResponse.json(result.rows[0], { status: 201 });
@@ -91,9 +101,18 @@ export async function DELETE(request: Request){
 
 export async function PUT(request: Request) {
   try{
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
 
-    const{
+    const validationError = validateTransaction(body);
+
+    if (validationError) {
+      return NextResponse.json(
+        { error: validationError },
+        { status: 400 }
+      );
+    }
+
+    const {
       id,
       tanggal,
       jenis,
@@ -103,15 +122,12 @@ export async function PUT(request: Request) {
     } = body;
 
     if (
+      (typeof id !== "string" && typeof id !== "number") ||
       !/^[1-9]\d*$/.test(String(id)) ||
-      !tanggal ||
-      !["pemasukan", "pengeluaran"].includes(jenis) ||
-      !kategori ||
-      !Number.isSafeInteger(jumlah) ||
-      jumlah <= 0
+      Number(id) > 2147483647
     ) {
       return NextResponse.json(
-        { error: "Data transaksi tidak valid" },
+        { error: "ID transaksi tidak valid" },
         { status: 400 }
       );
     }
@@ -129,7 +145,7 @@ export async function PUT(request: Request) {
           jenis,
           kategori,
           jumlah,
-          keterangan,
+          keterangan.trim(),
           id,
         ]
       );
