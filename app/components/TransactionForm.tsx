@@ -24,28 +24,41 @@ export function TransactionForm({
   onCancelEdit,
 }: TransactionFormProps) {
   const [type, setType] = useState<TransactionType>(
-    editingTransaction?.type ?? "pemasukan"
-);
-
-const [amountInput, setAmountInput] = useState(
-  editingTransaction?.amount.toString() ?? ""
-);
-
-const [category, setCategory] =
-  useState<TransactionCategory>(
-    editingTransaction?.category ?? "Gaji"
+    editingTransaction?.type ?? "pemasukan",
   );
 
-const [date, setDate] = useState(
-  editingTransaction?.date ?? defaultDate
-);
+  const [amountInput, setAmountInput] = useState(
+    editingTransaction?.amount.toString() ?? "",
+  );
 
-const [description, setDescription] = useState(
-  editingTransaction?.description ?? ""
-);
+  const [category, setCategory] = useState<TransactionCategory>(
+    editingTransaction?.category ?? "Gaji",
+  );
+
+  const [date, setDate] = useState(editingTransaction?.date ?? defaultDate);
+
+  const [description, setDescription] = useState(
+    editingTransaction?.description ?? "",
+  );
   const [statusMessage, setStatusMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const numericAmount = Number(amountInput);
+  const isAmountValid =
+    /^\d+$/.test(amountInput) &&
+    Number.isSafeInteger(numericAmount) &&
+    numericAmount > 0;
+  const isDateValid = date !== "";
+  const isDescriptionValid =
+    description.trim().length > 0 && description.trim().length <= 100;
+  const isCategoryValid = CATEGORIES.includes(category);
+
+  const isFormValid =
+    isAmountValid &&
+    isDateValid &&
+    isDescriptionValid &&
+    isCategoryValid &&
+    (type === "pemasukan" || type === "pengeluaran");
 
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -56,8 +69,7 @@ const [description, setDescription] = useState(
     const form = formRef.current;
     if (!form) return;
 
-    const numericAmount = Number(amountInput.replace(/\D/g, ""));
-    if (!numericAmount || numericAmount <= 0) {
+    if (!isFormValid || isSaving) {
       return;
     }
 
@@ -121,9 +133,7 @@ const [description, setDescription] = useState(
         id="form-transaksi-heading"
         className="text-base font-bold text-[#1E293B] mb-4"
       >
-        {editingTransaction
-          ? "Edit Transaksi"
-          : "Tambah Transaksi Baru"}
+        {editingTransaction ? "Edit Transaksi" : "Tambah Transaksi Baru"}
       </h2>
 
       <form
@@ -208,7 +218,9 @@ const [description, setDescription] = useState(
             className="block text-xs font-semibold text-slate-700 mb-1.5"
           >
             Nominal (Rp){" "}
-            <span aria-hidden="true" className="text-[#DC2626]">*</span>
+            <span aria-hidden="true" className="text-[#DC2626]">
+              *
+            </span>
           </label>
           <input
             id="nominal"
@@ -218,10 +230,10 @@ const [description, setDescription] = useState(
             // required
             placeholder="Contoh: 50000"
             value={amountInput}
-            onChange={(e) => setAmountInput(e.target.value.replace(/\D/g, ""))}
+            onChange={(e) => setAmountInput(e.target.value)}
             className="field-control w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#1E293B] placeholder:text-slate-400 tabular-nums"
           />
-          {submitted && (
+          {submitted && !isAmountValid && (
             <p className="field-error mt-1 text-xs text-[#DC2626]">
               Masukkan nominal angka lebih dari 0.
             </p>
@@ -249,6 +261,11 @@ const [description, setDescription] = useState(
               </option>
             ))}
           </select>
+          {submitted && !isCategoryValid && (
+            <p className="field-error mt-1 text-xs text-[#DC2626]">
+              Pilih kategori transaksi yang valid.
+            </p>
+          )}
         </div>
 
         {/* Tanggal */}
@@ -258,7 +275,9 @@ const [description, setDescription] = useState(
             className="block text-xs font-semibold text-slate-700 mb-1.5"
           >
             Tanggal{" "}
-            <span aria-hidden="true" className="text-[#DC2626]">*</span>
+            <span aria-hidden="true" className="text-[#DC2626]">
+              *
+            </span>
           </label>
           <input
             id="tanggal"
@@ -268,7 +287,7 @@ const [description, setDescription] = useState(
             onChange={(e) => setDate(e.target.value)}
             className="field-control w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#1E293B]"
           />
-          {submitted && !date && (
+          {submitted && !isDateValid && (
             <p className="field-error mt-1 text-xs text-[#DC2626]">
               Pilih tanggal transaksi.
             </p>
@@ -282,7 +301,9 @@ const [description, setDescription] = useState(
             className="block text-xs font-semibold text-slate-700 mb-1.5"
           >
             Keterangan / Catatan{" "}
-            <span aria-hidden="true" className="text-[#DC2626]">*</span>
+            <span aria-hidden="true" className="text-[#DC2626]">
+              *
+            </span>
           </label>
           <input
             id="keterangan"
@@ -294,12 +315,15 @@ const [description, setDescription] = useState(
             onChange={(e) => setDescription(e.target.value)}
             className="field-control w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#1E293B] placeholder:text-slate-400"
           />
-          {submitted && !description.trim() && (
+          {submitted && !isDescriptionValid && (
             <p className="field-error mt-1 text-xs text-[#DC2626]">
-              Masukkan keterangan transaksi.
+              Keterangan wajib diisi, maksimal 100 karakter.
             </p>
           )}
         </div>
+        <p className="mt-1 text-right text-xs text-slate-400">
+          {description.length}/100
+        </p>
 
         <button
           type="submit"
@@ -309,20 +333,20 @@ const [description, setDescription] = useState(
           {isSaving
             ? "Menyimpan..."
             : editingTransaction
-            ? "Simpan Perubahan"
-            : "Simpan Transaksi"}
+              ? "Simpan Perubahan"
+              : "Simpan Transaksi"}
         </button>
 
-          {editingTransaction && (
-            <button
-              type="button"
-              onClick={onCancelEdit}
-              disabled={isSaving}
-              className="w-full rounded-lg border border-slate-300 py-3 text-sm font-medium text-slate-600 hover:bg-slate-100"
-            >
-              Batal Edit
-            </button>
-          )}
+        {editingTransaction && (
+          <button
+            type="button"
+            onClick={onCancelEdit}
+            disabled={isSaving}
+            className="w-full rounded-lg border border-slate-300 py-3 text-sm font-medium text-slate-600 hover:bg-slate-100"
+          >
+            Batal Edit
+          </button>
+        )}
 
         <div
           role="status"
